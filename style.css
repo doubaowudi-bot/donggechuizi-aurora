@@ -1341,3 +1341,20 @@ html body #toast.aurora-host {
   #app [data-page=home] .home-actions { margin-bottom: 10px; }
 }
 #overlay .editor-row { gap: 8px; }
+/* Keep library avatars inside the card and separate rounded list corners. */
+#app .library-list { padding: 2px 12px; overflow: hidden; }
+#app button.library-item { width: 100%; padding: 12px 0; gap: 12px; border-radius: 12px; justify-content: flex-start; }
+#app .library-copy { min-width: 0; overflow-wrap: anywhere; }
+#app [data-page=identity] > .action-bar,
+#app [data-page=answer-identity] > .action-bar,
+#app [data-page=library] > .action-bar,
+#app [data-page=identity] > .primary,
+#app [data-page=answer-identity] > .primary { margin-bottom: 10px; }
+#overlay .sheet-note + .option-preset-list { margin-top: 8px; }
+#overlay .option-preset { padding-inline: 12px; }
+#overlay .bank-item:disabled:not(.selected) {
+  color: #aeb6dc;
+  background: rgba(255,255,255,.035);
+  border: 1px solid rgba(190,210,255,.12);
+}
+#app .ticket-head { margin-bottom: 6px; }

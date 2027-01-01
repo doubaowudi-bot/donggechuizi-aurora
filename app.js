@@ -1171,40 +1171,7 @@
     t.style.whiteSpace = "";
     const space = Math.ceil(t.getBoundingClientRect().height) + 8;
 
-    if (!overlay.hidden) {
-      const panel = overlay.querySelector(".sheet");
-      const or = overlay.getBoundingClientRect();
-      if (panel) {
-        const pr = panel.getBoundingClientRect();
-        const th = t.getBoundingClientRect().height;
-        const tw = t.getBoundingClientRect().width;
-        const left = ar.left + (ar.width - tw) / 2;
-        const obstacles = [];
-        for (const el of $("#app").querySelectorAll("button,input,textarea,a,[role=button],img")) {
-          const b = el.getBoundingClientRect();
-          if (b.width && b.height) obstacles.push(b);
-        }
-        const walker = document.createTreeWalker($("#app"), NodeFilter.SHOW_TEXT);
-        while (walker.nextNode()) {
-          const n = walker.currentNode;
-          if (!n.textContent.trim()) continue;
-          const range = document.createRange();
-          range.selectNodeContents(n);
-          for (const b of range.getClientRects()) if (b.width && b.height) obstacles.push(b);
-        }
-        // Search from just above the modal upward, avoiding even dimmed background content.
-        for (let y = pr.top - th - 6; y >= Math.max(0, or.top) + 4; y -= 4) {
-          const hit = obstacles.some(b =>
-            Math.min(left + tw + 3, b.right) > Math.max(left - 3, b.left) &&
-            Math.min(y + th + 3, b.bottom) > Math.max(y - 3, b.top));
-          if (!hit) {
-            t.style.top = y + "px";
-            t.style.left = left + "px";
-            return;
-          }
-        }
-      }
-    } else {
+    if (overlay.hidden) {
       const view = screen.querySelector(".view");
       const sr = screen.getBoundingClientRect();
       if (view) {
