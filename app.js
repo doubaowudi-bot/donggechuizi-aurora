@@ -1129,12 +1129,180 @@
   }
   const screen = $("#screen"),
     overlay = $("#overlay");
+  let toastLayoutFrame = 0;
+  function clearToastFit() {
+    for (const el of document.querySelectorAll(".toast-fitted")) {
+      el.classList.remove("toast-fitted");
+      el.style.removeProperty("--toast-scale");
+      el.style.removeProperty("margin-bottom");
+    }
+  }
+  function contentBounds(view) {
+    const vr = view.getBoundingClientRect();
+    let bottom = vr.top;
+    for (const child of view.children) {
+      if (!child.getClientRects().length) continue;
+      const cs = getComputedStyle(child);
+      if (cs.position === "fixed" || cs.position === "absolute") continue;
+      bottom = Math.max(bottom, child.getBoundingClientRect().bottom);
+    }
+    return bottom - vr.top + (parseFloat(getComputedStyle(view).paddingBottom) || 0);
+  }
+  function layoutToast() {
+    const t = $("#toast"), spacer = $("#toast-spacer"), app = $("#app");
+    if (!t || !spacer) return;
+    clearToastFit();
+    app.classList.remove("toast-reserved");
+    overlay.classList.remove("toast-reserved");
+    if (t.hidden) {
+      spacer.hidden = true;
+      return;
+    }
+    const ar = app.getBoundingClientRect();
+    const maxWidth = Math.min(innerWidth, ar.width) - 20;
+    t.style.maxWidth = maxWidth + "px";
+    t.style.fontSize = "";
+    t.style.whiteSpace = "nowrap";
+    let size = 13.5;
+    while (t.scrollWidth > t.clientWidth + 1 && size > 12) {
+      size -= 0.5;
+      t.style.fontSize = size + "px";
+    }
+    t.style.whiteSpace = "";
+    const space = Math.ceil(t.getBoundingClientRect().height) + 8;
+
+    if (!overlay.hidden) {
+      const panel = overlay.querySelector(".sheet");
+      const or = overlay.getBoundingClientRect();
+      if (panel) {
+        const pr = panel.getBoundingClientRect();
+        const th = t.getBoundingClientRect().height;
+        const tw = t.getBoundingClientRect().width;
+        const left = ar.left + (ar.width - tw) / 2;
+        const obstacles = [];
+        for (const el of $("#app").querySelectorAll("button,input,textarea,a,[role=button],img")) {
+          const b = el.getBoundingClientRect();
+          if (b.width && b.height) obstacles.push(b);
+        }
+        const walker = document.createTreeWalker($("#app"), NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const n = walker.currentNode;
+          if (!n.textContent.trim()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          for (const b of range.getClientRects()) if (b.width && b.height) obstacles.push(b);
+        }
+        // Search from just above the modal upward, avoiding even dimmed background content.
+        for (let y = pr.top - th - 6; y >= Math.max(0, or.top) + 4; y -= 4) {
+          const hit = obstacles.some(b =>
+            Math.min(left + tw + 3, b.right) > Math.max(left - 3, b.left) &&
+            Math.min(y + th + 3, b.bottom) > Math.max(y - 3, b.top));
+          if (!hit) {
+            t.style.top = y + "px";
+            t.style.left = left + "px";
+            return;
+          }
+        }
+      }
+    } else {
+      const view = screen.querySelector(".view");
+      const sr = screen.getBoundingClientRect();
+      if (view) {
+        let bottom = sr.top;
+        for (const child of view.children) {
+          if (!child.getClientRects().length) continue;
+          bottom = Math.max(bottom, child.getBoundingClientRect().bottom);
+        }
+        const th = t.getBoundingClientRect().height;
+        if (sr.bottom - bottom >= th + 12 && screen.scrollHeight <= screen.clientHeight + 1) {
+          t.style.top = bottom + Math.min(24, (sr.bottom - bottom - th) / 2) + "px";
+          t.style.left = ar.left + (ar.width - t.getBoundingClientRect().width) / 2 + "px";
+          return;
+        }
+      }
+    }
+    app.classList.add("toast-reserved");
+    spacer.hidden = false;
+    spacer.style.height = space + "px";
+    t.style.top = spacer.getBoundingClientRect().top + 4 + "px";
+    if (!overlay.hidden) {
+      const or = overlay.getBoundingClientRect();
+      const reserved = spacer.getBoundingClientRect().bottom - or.top;
+      overlay.style.setProperty("--toast-space", reserved + "px");
+      overlay.classList.add("toast-reserved");
+      const pad = parseFloat(getComputedStyle(overlay).paddingTop) || 0;
+      const panel = overlay.querySelector(".sheet");
+      if (panel && !document.documentElement.classList.contains("keyboard-open")) {
+        const body = panel.querySelector(".sheet-body");
+        const overflow = body ? Math.max(0, body.scrollHeight - body.clientHeight) : 0;
+        const photo = panel.querySelector(".invite-poster");
+        if (overflow > 2 && !photo) {
+          const pr = panel.getBoundingClientRect();
+          const available = or.bottom - (parseFloat(getComputedStyle(overlay).paddingBottom) || 0) - (or.top + pad);
+          const full = pr.height + overflow;
+          const scale = Math.max(0.1, Math.min(1, available / full));
+          panel.style.setProperty("--toast-scale", String(scale));
+          panel.classList.add("toast-fitted");
+          const newHeight = panel.getBoundingClientRect().height;
+          if (newHeight > available + 1) {
+            panel.style.setProperty("--toast-scale", String(scale * available / newHeight));
+          }
+        }
+      }
+    }
+    {
+      const view = screen.querySelector(".view");
+      if (view && !document.documentElement.classList.contains("keyboard-open")) {
+        const measure = () => {
+          const sr = screen.getBoundingClientRect(), vr = view.getBoundingClientRect();
+          const offset = vr.top - sr.top + screen.scrollTop;
+          return { content: contentBounds(view), available: screen.clientHeight - Math.max(0, offset) - 2 };
+        };
+        let { content, available } = measure();
+        if (content > available + 1 && available > 0) {
+          screen.scrollTop = 0;
+          ({ content, available } = measure());
+          let scale = Math.max(0.1, available / content);
+          view.classList.add("toast-fitted");
+          for (let i = 0; i < 3; i++) {
+            view.style.setProperty("--toast-scale", String(scale));
+            const rendered = contentBounds(view);
+            if (rendered <= available + 0.5) break;
+            scale *= available / rendered;
+          }
+          view.style.setProperty("--toast-scale", String(scale));
+          view.style.marginBottom = Math.min(0, available - view.offsetHeight) + "px";
+        }
+      }
+    }
+    t.style.left = ar.left + (ar.width - t.getBoundingClientRect().width) / 2 + "px";
+  }
+  function scheduleToastLayout() {
+    if ($("#toast").hidden && !document.querySelector(".toast-reserved,.toast-fitted") && $("#toast-spacer").hidden) return;
+    cancelAnimationFrame(toastLayoutFrame);
+    toastLayoutFrame = requestAnimationFrame(layoutToast);
+  }
   function toast(t) {
     clearTimeout(toastTimer);
     $("#toast").textContent = t;
     $("#toast").hidden = false;
-    toastTimer = setTimeout(() => ($("#toast").hidden = true), 3300);
+    layoutToast();
+    scheduleToastLayout();
+    toastTimer = setTimeout(() => {
+      $("#toast").hidden = true;
+      layoutToast();
+    }, 3300);
   }
+  const toastObserver = new MutationObserver(() => {
+    if (!$("#toast").hidden) scheduleToastLayout();
+  });
+  toastObserver.observe(screen, { childList: true });
+  toastObserver.observe(overlay, { attributes: true, attributeFilter: ["hidden"], childList: true });
+  toastObserver.observe($("#toast"), { childList: true, subtree: true });
+  for (const [target, event] of [[window, "resize"], [window.visualViewport, "resize"], [window.visualViewport, "scroll"]]) {
+    target?.addEventListener(event, () => { if (!$("#toast").hidden) scheduleToastLayout(); });
+  }
+  document.fonts?.ready.then(() => { if (!$("#toast").hidden) scheduleToastLayout(); });
   let storageWarning = false;
   function save() {
     try {
@@ -2927,7 +3095,8 @@
     overlay.innerHTML = `<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1"><header class="sheet-head"><h2 id="sheet-title">${esc(title)}</h2><button class="icon-btn" data-action="close-sheet" aria-label="关闭">${icon("close")}</button></header><div class="sheet-body">${body}</div>${actions}</section>`;
     overlay.hidden = false;
     $("#app").inert = true;
-    $(".sheet", overlay).focus();
+    $(".sheet", overlay).focus({ preventScroll: true });
+    if (!$("#toast").hidden) layoutToast();
   }
   function closeSheet() {
     if (overlay.hidden) return;
@@ -2935,6 +3104,7 @@
     overlay.innerHTML = "";
     $("#app").inert = false;
     if (focusBefore?.isConnected) focusBefore.focus({ preventScroll: true });
+    if (!$("#toast").hidden) layoutToast();
   }
   let bankFilter = -1,
     bankPage = 0;

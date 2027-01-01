@@ -1165,3 +1165,179 @@ button.avatar-option { border-radius: 24px; }
   .demo-caption { margin-top: 6px; padding-top: 4px; }
   .home-actions { gap: 6px; }
 }
+
+/* Toasts occupy a separate row and never cover the page */
+#screen { min-height: 0; }
+#toast-spacer { flex: none; pointer-events: none; }
+html body #toast,
+html body #toast.aurora-host {
+  position: fixed;
+  transform: none;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  padding: 3px 12px;
+  font-size: 13.5px;
+  line-height: 1.3;
+  text-align: center;
+  white-space: normal;
+  border-radius: 18px;
+  color: #04130f;
+  background: var(--aurora-grad);
+  box-shadow: 0 0 24px rgba(92,242,176,.28), 0 0 36px rgba(124,92,255,.24);
+  z-index: 20;
+  pointer-events: none;
+}
+#toast .wb, #toast .wb-phrase, #toast .text-flow {
+  white-space: normal !important;
+  max-width: 100%;
+}
+@media (max-height: 590px) {
+  .app.toast-reserved .topbar { margin-top: 4px; margin-bottom: 0; }
+  .app.toast-reserved .app-footer { margin-top: 2px; margin-bottom: 4px; }
+}
+#overlay.toast-reserved {
+  padding-top: var(--toast-space,0px);
+}
+#overlay.toast-reserved .sheet { max-height: 100%; }
+#overlay.toast-reserved .poster-sheet { height: 100%; }
+.view.toast-fitted {
+  transform: scale(var(--toast-scale,1));
+  transform-origin: top center;
+  width: calc(100% / var(--toast-scale,1));
+  margin-left: calc((100% - 100% / var(--toast-scale,1)) / 2);
+  min-height: 0;
+}
+.view.toast-fitted .action-bar,
+.view.toast-fitted .guide-step { position: static; }
+#overlay.toast-reserved .sheet.toast-fitted {
+  transform: scale(var(--toast-scale,1));
+  transform-origin: bottom center;
+  width: calc(100% / var(--toast-scale,1));
+  max-height: none;
+  flex: none;
+}
+
+/* Remove remaining hard edges and dark bands; align and soften the layout. */
+#app button.back-btn,
+#app button.counter,
+#app button.counter:active,
+#app button.back-btn:active {
+  border: 1px solid var(--rim);
+  background: rgba(255,255,255,.055);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 0 16px -4px rgba(124,92,255,.38);
+  border-radius: 999px;
+}
+#app button.counter {
+  background: linear-gradient(115deg, rgba(92,242,176,.10), rgba(124,92,255,.16));
+  color: var(--mint);
+}
+#app p.guide.guide-step {
+  background: transparent;
+  padding-left: 1.3em;
+  margin-top: 4px;
+}
+#app .action-bar { background: transparent; }
+#app .app-footer {
+  margin-inline: var(--gutter);
+  padding-inline: 2px;
+  border-top: 1px solid rgba(170,190,255,.12);
+}
+#app .topbar {
+  padding-inline: var(--gutter);
+}
+#app .brand small {
+  letter-spacing: .12em;
+  color: #c0c7eb;
+}
+#app button.primary:disabled {
+  color: #b0b8dc;
+  background: rgba(13,16,40,.70);
+  box-shadow: inset 0 0 0 1px rgba(190,210,255,.20);
+}
+#app :is(.tool-btn,.pager button,.bank-item):disabled {
+  color: #a6aed6;
+  background: rgba(255,255,255,.035);
+  border-color: rgba(190,210,255,.13);
+  opacity: 1;
+}
+#overlay .remove-option {
+  color: #ffc2e6;
+  border-radius: 50%;
+  background: rgba(255,122,200,.08);
+}
+#app .bonus-result {
+  color: var(--ink-soft);
+  background: transparent;
+}
+#app .question-paper {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+#app .question-prompt {
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: .015em;
+}
+#app .guide .guide-name {
+  color: #fff;
+  background: linear-gradient(90deg, rgba(92,242,176,.18), rgba(167,139,250,.25));
+  border-radius: 6px;
+  padding: 0 .2em;
+}
+#app [data-page=create], #app [data-page=answer], #app [data-page=review] {
+  padding-top: 8px;
+}
+#app [data-page=create] > .question-paper,
+#app [data-page=answer] > .question-paper,
+#app [data-page=review] > .question-paper {
+  flex: 0 1 auto;
+}
+@media (max-height: 590px) {
+  #app [data-page=create], #app [data-page=answer], #app [data-page=review] {
+    padding-top: 6px;
+  }
+  #app [data-page=create] > .question-paper:has(.boolean-choices),
+  #app [data-page=answer] > .question-paper:has(.boolean-choices),
+  #app [data-page=review] > .question-paper:has(.boolean-choices) {
+    padding: 18px 12px 12px;
+  }
+  #app [data-page=create] > .question-paper:has(.boolean-choices) .question-prompt,
+  #app [data-page=answer] > .question-paper:has(.boolean-choices) .question-prompt,
+  #app [data-page=review] > .question-paper:has(.boolean-choices) .question-prompt {
+    margin: 14px 0 16px;
+    font-size: 1.1875rem;
+  }
+  #app .boolean-choices button.choice,
+  #app .boolean-choices div.choice {
+    min-height: 112px;
+  }
+  #app #screen .choices { gap: 6px; }
+  #app p.guide.guide-step { margin-top: 10px; }
+  #app .poster-actions { gap: 8px; }
+  #overlay .poster-actions.three-actions { gap: 8px; }
+  #app .app-footer { margin-bottom: 2px; }
+  #app .app-footer button { min-height: 32px; }
+}
+@media (min-height: 591px) {
+  #app [data-page=create] > .question-paper:has(.boolean-choices),
+  #app [data-page=answer] > .question-paper:has(.boolean-choices),
+  #app [data-page=review] > .question-paper:has(.boolean-choices) {
+    padding: 24px 16px 16px;
+  }
+  #app .boolean-choices button.choice,
+  #app .boolean-choices div.choice { min-height: 132px; }
+  #app .question-prompt {
+    margin-top: 14px;
+    margin-bottom: 16px;
+  }
+  #app p.guide.guide-step { margin-top: 14px; }
+}
+#overlay .poster-actions.three-actions { gap: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+/* Keep the home actions comfortably separated from the footer on taller phones. */
+@media (min-height: 591px) {
+  #app [data-page=home] .home-actions { margin-bottom: 10px; }
+}
+#overlay .editor-row { gap: 8px; }
