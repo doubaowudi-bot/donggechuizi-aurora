@@ -4226,7 +4226,7 @@
       case "info":
         sheet(
           "榜单说明",
-          `<div class="privacy-grid"><div class="privacy-tile"><b>免登录</b>无需账号<br>没有外部追踪脚本</div><div class="privacy-tile"><b>朋友间玩</b>链接包含答案数据<br>请勿填写敏感信息</div><div class="privacy-tile"><b>只送祝福</b>分数只代表猜中几题<br>不预测考试成绩</div></div><p class="sheet-note">不挂科天梯按分数分区：保送区 90—100 分，稳过区 70—80 分，擦线区 50—60 分，补考区 30—40 分，重修区 0—20 分。正题每猜中一题得 10 分，附加题猜中直接 100 分。同一人再猜一次只更新原来的位置。天梯记录的是在当前浏览器里答过这份卷子的成绩；朋友在别的浏览器答完后，点成绩单上的「把成绩发给出题人」，把成绩链接发出去，出题人打开就能把这份成绩放上天梯。每份天梯各自记录，没有统一的全网榜单。</p>`,
+          `<div class="privacy-grid"><div class="privacy-tile"><b>免登录</b>无需账号<br>没有外部追踪脚本</div><div class="privacy-tile"><b>朋友间玩</b>链接包含答案数据<br>请勿填写敏感信息</div><div class="privacy-tile"><b>只送祝福</b>分数只代表猜中几题<br>不预测考试成绩</div></div><p class="sheet-note">不挂科天梯按分数分区：保送区 <span class="keep-range">90—100 分</span>，稳过区 <span class="keep-range">70—80 分</span>，擦线区 <span class="keep-range">50—60 分</span>，补考区 <span class="keep-range">30—40 分</span>，重修区 <span class="keep-range">0—20 分</span>。正题每猜中一题得 10 分，附加题猜中直接 100 分。同一人再猜一次只更新原来的位置。天梯记录的是在当前浏览器里答过这份卷子的成绩；朋友在别的浏览器答完后，点成绩单上的「把成绩发给出题人」，把成绩链接发出去，出题人打开就能把这份成绩放上天梯。每份天梯各自记录，没有统一的全网榜单。</p>`,
         );
         break;
       case "close-sheet":

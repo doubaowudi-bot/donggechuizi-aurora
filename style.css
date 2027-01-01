@@ -1358,3 +1358,20 @@ html body #toast.aurora-host {
   border: 1px solid rgba(190,210,255,.12);
 }
 #app .ticket-head { margin-bottom: 6px; }
+
+/* Give the final rules card a full row and keep explanatory text separated. */
+@media (min-width: 350px) and (max-width: 639px) {
+  #overlay .privacy-grid { gap: 10px; }
+  #overlay .privacy-grid > .privacy-tile:last-child:nth-child(3) { grid-column: 1 / -1; }
+  #overlay .privacy-tile { padding: 10px 12px; line-height: 1.45; }
+}
+@media (max-width: 349px) {
+  #overlay .privacy-grid { grid-template-columns: 1fr; gap: 6px; }
+  #overlay .privacy-tile { padding: 7px 12px; line-height: 1.4; }
+  #overlay .privacy-tile b { margin-bottom: 2px; }
+}
+#overlay .privacy-grid + .sheet-note { margin-top: 12px; text-wrap: pretty; }
+@media (max-width: 349px) {
+  #overlay .privacy-grid + .sheet-note { margin-top: 10px; }
+}
+#overlay .keep-range { white-space: nowrap; }
